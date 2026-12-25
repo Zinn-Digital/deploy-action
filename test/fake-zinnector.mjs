@@ -6,7 +6,11 @@ import { appendFileSync } from "node:fs";
 const args = process.argv.slice(2);
 appendFileSync(
   process.env.FAKE_LOG,
-  JSON.stringify({ args, token: Boolean(process.env.ZINNECTOR_TOKEN), api: process.env.ZINNECTOR_API ?? "" }) + "\n",
+  JSON.stringify({
+    args,
+    token: Boolean(process.env.ZINNECTOR_TOKEN),
+    api: process.env.ZINNECTOR_API ?? "",
+  }) + "\n",
 );
 const which = args[1] === "status" ? "FAKE_STATUS" : "FAKE_DEPLOY";
 const out = process.env[which];

@@ -140,13 +140,16 @@ export async function main(env = process.env) {
   let before = null;
   let knownId = "";
   if (i.app) {
-    const s = await runCli(bin, ["apps", "status", i.app, "--json", ...(i.org ? ["--org", i.org] : [])], childEnv);
+    const s = await runCli(
+      bin,
+      ["apps", "status", i.app, "--json", ...(i.org ? ["--org", i.org] : [])],
+      childEnv,
+    );
     const app = s.code === 0 ? parse(s.stdout) : null;
     if (app) {
       before = app.current_release ?? null;
       knownId = app.id ?? "";
-    }
-    else if (i.image || i.gitUrl) {
+    } else if (i.image || i.gitUrl) {
       console.error(`::error title=Zinn Deploy::the app "${i.app}" was not found for this token`);
       return 1;
     }
@@ -158,7 +161,10 @@ export async function main(env = process.env) {
     return 1;
   }
   const out = parse(r.stdout);
-  const v = r.code !== 0 && !out ? { ok: false, reason: `zinnector exited ${r.code}` } : verdict(out, before, i.wait);
+  const v =
+    r.code !== 0 && !out
+      ? { ok: false, reason: `zinnector exited ${r.code}` }
+      : verdict(out, before, i.wait);
   const appId = out?.name ? out.id : knownId;
   const url = out?.name ? liveUrl(out) : "";
   setOutput("app-id", appId);

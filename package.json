@@ -1,6 +1,6 @@
 {
   "name": "zinn-deploy-action",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Deploy to Zinn Digital: the GitHub Action (mirrored to github.com/Zinn-Digital/deploy-action)",
   "type": "module",
