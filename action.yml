@@ -1,0 +1,101 @@
+# Zinn Digital Deploy GitHub Action (docs/1481 P2-06, BUILD-LEDGER ZDQ-06e).
+# GENERATED into github.com/Zinn-Digital/deploy-action from integrations/github-action in the
+# Zinn Digital monorepo by scripts/deploy-action-repo-sync.py. Never hand-edit the public copy.
+name: "Deploy to Zinn Digital"
+description: "Deploy your app to Zinn Deploy container hosting from a workflow: a folder, a public git repo or an image."
+author: "Zinn Digital"
+branding:
+  icon: "upload-cloud"
+  color: "blue"
+
+inputs:
+  token:
+    description: "A Zinn Digital API key with the hosting.deploy.manage permission. Store it as a repository secret (for example ZINN_DEPLOY_TOKEN)."
+    required: true
+  app:
+    description: "The app to deploy to, by name or id. Required with image or git-url. For a folder deploy it defaults to the folder's link file, then the folder's name (a new app on the free plan)."
+    required: false
+    default: ""
+  path:
+    description: "The folder to upload and build (folder deploys)."
+    required: false
+    default: "."
+  image:
+    description: "Deploy this container image instead of building, for example ghcr.io/you/app:1.2.3 or name@sha256:<digest>."
+    required: false
+    default: ""
+  git-url:
+    description: "Build this public git repository instead of uploading a folder."
+    required: false
+    default: ""
+  git-ref:
+    description: "Branch, tag or commit to build with git-url."
+    required: false
+    default: ""
+  dockerfile:
+    description: "Dockerfile path, or zinn:auto to detect the stack."
+    required: false
+    default: "zinn:auto"
+  org:
+    description: "The organisation id, when the key reaches more than one."
+    required: false
+    default: ""
+  wait:
+    description: "Wait for the build and the rollout, and fail the step if they fail."
+    required: false
+    default: "true"
+  timeout-minutes:
+    description: "How long to wait for the build and rollout."
+    required: false
+    default: "20"
+  api-url:
+    description: "The Zinn Digital API base URL (leave empty for https://api.zinndigital.com)."
+    required: false
+    default: ""
+  cli-version:
+    description: "The zinnector CLI version the action runs."
+    required: false
+    default: "0.1.10"
+
+outputs:
+  app-id:
+    description: "The id of the app that was deployed."
+    value: ${{ steps.deploy.outputs.app-id }}
+  url:
+    description: "The live address of the app."
+    value: ${{ steps.deploy.outputs.url }}
+  status:
+    description: "The app status after the deploy (running, sleeping, failed, ...)."
+    value: ${{ steps.deploy.outputs.status }}
+  release:
+    description: "The release number now live."
+    value: ${{ steps.deploy.outputs.release }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js 24
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24"
+    - name: Install the zinnector CLI
+      shell: bash
+      env:
+        ZINN_CLI_VERSION: ${{ inputs.cli-version }}
+      run: npm install --global --no-audit --no-fund "zinnector@${ZINN_CLI_VERSION}" >&2
+    - name: Deploy
+      id: deploy
+      shell: bash
+      env:
+        ZINNECTOR_TOKEN: ${{ inputs.token }}
+        INPUT_APP: ${{ inputs.app }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_IMAGE: ${{ inputs.image }}
+        INPUT_GIT_URL: ${{ inputs.git-url }}
+        INPUT_GIT_REF: ${{ inputs.git-ref }}
+        INPUT_DOCKERFILE: ${{ inputs.dockerfile }}
+        INPUT_ORG: ${{ inputs.org }}
+        INPUT_WAIT: ${{ inputs.wait }}
+        INPUT_TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+      run: node "$GITHUB_ACTION_PATH/run.mjs"
