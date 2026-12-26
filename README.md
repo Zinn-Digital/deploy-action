@@ -1,6 +1,6 @@
 # Deploy to Zinn Digital
 
-Deploy your app to [Zinn Deploy](https://zinndigital.com/deploy) container hosting from a GitHub
+Deploy your app to [Zinn Deploy](https://zinndigital.com/container-hosting) container hosting from a GitHub
 Actions workflow. Push to your branch and the action uploads your code, builds it, rolls out the
 new release and tells you the live address. It fails the job if the build or the rollout fails.
 
