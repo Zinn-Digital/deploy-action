@@ -9,6 +9,6 @@
     "test": "node --test test/run.test.mjs"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24.18.1"
   }
 }
