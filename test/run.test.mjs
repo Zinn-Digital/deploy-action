@@ -98,6 +98,11 @@ test("verdict: only a NEW release that is running or sleeping is a success", () 
   );
   assert.equal(verdict({ id: "b", status: "queued" }, 4, false).ok, true);
   assert.equal(verdict(null, 4, true).ok, false);
+  // Release 5 did not start; release 4 still serves, so the app itself reads running.
+  const kept = { ...app("running", 4), status_detail: "Release 5 did not start (exit 1)." };
+  assert.deepEqual(verdict(kept, 4, true, 1), { ok: false, reason: kept.status_detail });
+  assert.equal(verdict(kept, null, true, 1).ok, false, "also when the old release is unknown");
+  assert.equal(verdict(app("running", 4), null, true, 1).ok, false);
 });
 
 function harness(env) {

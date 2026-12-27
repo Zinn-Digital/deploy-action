@@ -86,8 +86,9 @@ tag to its digest, so every release names exactly the bytes it runs and a rollba
 
 ## How it decides a deploy worked
 
-The step passes only when a **new** release is `running` (or `sleeping`, on a plan that sleeps
-when idle). If the build fails, the job log shows the build's last lines and the step fails. If
+The step passes only when the **new** release's own containers are ready (or the app sleeps, on a
+plan that sleeps when idle). A new release that does not start fails the step with the reason, even
+though the release before it goes on serving your visitors. If the build fails, the job log shows the build's last lines and the step fails. If
 the rollout is still on the old release when `timeout-minutes` runs out, the step fails rather
 than reporting the old release as a success.
 

@@ -72,9 +72,11 @@ export function liveUrl(app) {
 /**
  * Did the deploy land? `out` is the CLI's JSON: the app after the rollout, or the build when the
  * build did not succeed. `before` is the release live before the deploy (null for a new app).
+ * `code` is the CLI's exit code: when a new release fails, the older one keeps serving and the app
+ * reads `running`, so only the exit code and `status_detail` say that this deploy failed.
  * -> { ok, reason }
  */
-export function verdict(out, before, wait) {
+export function verdict(out, before, wait, code = 0) {
   if (!out || typeof out !== "object") return { ok: false, reason: "the CLI printed no result" };
   if (!wait) return { ok: true, reason: "queued (wait is false)" };
   // A build object (no app name) means the build did not succeed.
@@ -87,12 +89,14 @@ export function verdict(out, before, wait) {
     return { ok: false, reason: `the app is ${out.status ?? "in an unknown state"}${detail}` };
   }
   const now = out.current_release ?? 0;
+  if (code !== 0 && out.status_detail) return { ok: false, reason: out.status_detail };
   if (before !== null && before !== undefined && now <= before) {
     return {
       ok: false,
       reason: `release ${now} is still the one that was live before (no new release went live in time)`,
     };
   }
+  if (code !== 0) return { ok: false, reason: `zinnector exited ${code}` };
   return { ok: true, reason: `release ${now} is ${out.status}` };
 }
 
@@ -164,7 +168,7 @@ export async function main(env = process.env) {
   const v =
     r.code !== 0 && !out
       ? { ok: false, reason: `zinnector exited ${r.code}` }
-      : verdict(out, before, i.wait);
+      : verdict(out, before, i.wait, r.code);
   const appId = out?.name ? out.id : knownId;
   const url = out?.name ? liveUrl(out) : "";
   setOutput("app-id", appId);
